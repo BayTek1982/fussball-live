@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06080c">
 <title>Bayazit Fußball-Ergebnisse</title>
+<meta name="description" content="Ergebnisse, Tabellen, Aufstellungen.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Bayazit Fußball-Ergebnisse">
+<meta property="og:description" content="Ergebnisse, Tabellen, Aufstellungen.">
+<meta property="og:url" content="https://fussball.kompassapps.de/">
+<meta property="og:image" content="https://fussball.kompassapps.de/vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="icons/fussball.svg">
 <link rel="apple-touch-icon" href="icons/fussball-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1007,5 +1017,8 @@ setInterval(async () => {
   } catch (e) {}
 }, RELOAD_MIN * 60e3);
 </script>
+<script src="kompass-start.js"></script>
+<script src="kompass-farben.js"></script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"&&/kompassapps\.de$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(function(){})</script>
 </body>
 </html>
