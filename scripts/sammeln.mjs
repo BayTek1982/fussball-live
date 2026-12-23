@@ -2,14 +2,14 @@
  * Bayazit Fußball-Ergebnisse – Daten-Sammler
  *
  * Läuft automatisch über GitHub Actions (siehe .github/workflows/ergebnisse.yml).
- * Holt die beendeten Spiele mit allen Details (Ereignisse, Aufstellung, Statistik, Noten)
- * und die Tabellen und speichert alles dauerhaft im Ordner data/.
+ * Holt die Ergebnisse und die Details (Ereignisse, Aufstellung, Statistik, Noten)
+ * und speichert alles dauerhaft im Ordner data/.
  *
  * Datenquelle: API-Football – über deinen Cloudflare-Worker (der kennt den Schlüssel).
  * Alternativ: GitHub-Secret API_FOOTBALL_KEY (dann direkt bei API-Football).
  *
  * Sparsam: Gratis-Plan = 100 Abrufe pro Tag und ca. 10 pro Minute.
- * 1 Abruf liefert bis zu 20 Spiele inklusive aller Details.
+ * Im Gratis-Plan liefert 1 Abruf die Details von 1 Spiel, im Pro-Plan von 20 Spielen.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -25,9 +25,12 @@ const DIRECT = "https://v3.football.api-sports.io";
 
 const RESERVE = Number(process.env.RESERVE || 4);          // so viele Abrufe pro Tag immer übrig lassen
 const MAX_RUN = Number(process.env.MAX_RUN || 0);          // 0 = automatisch
-const PAUSE_MS = Number(process.env.PAUSE_MS || 13000);    // Pause zwischen Abrufen (Gratis-Plan ist streng)
-const BACKFILL_FROM = process.env.BACKFILL_FROM || "2026-08-01"; // so weit zurück werden alte Spieltage nachgeholt
+const PAUSE_MS = Number(process.env.PAUSE_MS || 8000);     // Pause zwischen Abrufen
 const DRY = process.env.DRY === "1";
+const MODE = process.env.MODE || "alles";                  // "listen" = nur Ergebnisse (schnell), "alles" = auch Details
+const MAX_MIN = Number(process.env.MAX_MIN || 20);         // nach so vielen Minuten sauber aufhören und speichern
+const START = Date.now();
+const zeitUm = () => Date.now() - START > MAX_MIN * 60e3;
 
 /* ---------------- Ligen (gleich wie früher auf der Live-Seite) ---------------- */
 const GERMANY_TOP = [78, 79, 80, 81, 82];                  // Bundesliga, 2. Liga, 3. Liga, DFB-Pokal, Frauen-Bundesliga
@@ -62,9 +65,6 @@ const COUNTRY_ORDER = ["Germany", ...Object.keys(LEAGUES)];
 const LEAGUE_COUNTRY = new Map();
 for (const [c, ids] of Object.entries(LEAGUES)) ids.forEach(id => LEAGUE_COUNTRY.set(id, c));
 GERMANY_TOP.forEach(id => LEAGUE_COUNTRY.set(id, "Germany"));
-
-// Tabellen werden für diese Ligen gesammelt (Pokale haben keine Tabelle)
-const CUPS = new Set([81, 45, 48, 143, 137, 66, 206, 90, 96, 220, 209, 181, 1, 4, 5, 10, 32, 531, 960, 15]);
 
 const LIVE = new Set(["1H", "HT", "2H", "ET", "BT", "P", "SUSP", "INT", "LIVE"]);
 const DONE = new Set(["FT", "AET", "PEN"]);
@@ -103,36 +103,40 @@ function writeJSON(p, obj) {
 }
 const dayFile = d => path.join(DATA, "tage", d + ".json");
 const matchFile = (id, date) => path.join(DATA, "spiele", date.slice(0, 7), id + ".json");
-const tableFile = id => path.join(DATA, "tabellen", id + ".json");
 const LOGLINES = [];
 const log = (...a) => { const s = a.join(" "); LOGLINES.push(s); console.log(s); };
 
 /* ---------------- Abruf ---------------- */
-let calls = 0, lastCall = 0, budget = 0, stopped = "", dateWindow = null;
+let calls = 0, lastCall = 0, budget = 0, stopped = "";
+let abgelehnt = 0;
 async function api(endpoint, params, { free = false } = {}) {
-  if (!free) {
-    if (calls >= budget) { stopped = "Tagesbudget für diesen Lauf aufgebraucht"; return null; }
+  if (!free && calls >= budget) { stopped = "Tagesbudget für diesen Lauf aufgebraucht"; return null; }
+  const base = new URLSearchParams(params).toString();
+  const WARTEN = (process.env.WARTEN || "9000,14000,22000,35000,61000").split(",").map(Number);
+  for (let attempt = 0; attempt <= WARTEN.length; attempt++) {
+    if (zeitUm()) { stopped = "Zeitlimit des Laufs erreicht"; return null; }
     const wait = lastCall + PAUSE_MS - Date.now();
     if (wait > 0) await sleep(wait);
-  }
-  const qs = new URLSearchParams(params).toString();
-  const url = KEY ? `${DIRECT}/${endpoint}?${qs}` : `${WORKER}/${endpoint}?${qs}`;
-  for (let attempt = 0; attempt < 2; attempt++) {
     lastCall = Date.now();
-    if (!free) calls++;
+    // _t verhindert, dass der Worker eine gemerkte Fehlermeldung zurückgibt (wird nicht an API-Football weitergereicht)
+    const url = KEY ? `${DIRECT}/${endpoint}?${base}` : `${WORKER}/${endpoint}?${base}&_t=${Date.now()}`;
     let j;
     try {
-      const r = await fetch(url, { headers: KEY ? { "x-apisports-key": KEY } : {} });
+      const r = await fetch(url, { headers: KEY ? { "x-apisports-key": KEY } : {}, signal: AbortSignal.timeout(30000) });
       j = await r.json();
-    } catch (e) { log("  ! Netzwerkfehler", endpoint, e.message); return null; }
+    } catch (e) { log("  ! Netzwerkfehler", endpoint, e.message); if (attempt < 2) continue; return null; }
     const errs = j && j.errors ? (Array.isArray(j.errors) ? j.errors : Object.values(j.errors)) : [];
-    if (!errs.length) return j.response;
+    if (!errs.length) { if (!free) calls++; return j.response; }
     const msg = errs.join(" · ");
-    if (/per minute|too many/i.test(msg) && attempt === 0) { log("  … Minuten-Grenze, warte 65 s"); await sleep(65000); continue; }
+    if (/per minute|too many/i.test(msg)) {                // abgelehnte Abrufe zählen nicht zum Tageskontingent
+      abgelehnt++;
+      if (attempt < WARTEN.length) { await sleep(WARTEN[attempt]); continue; }
+      log("  ! Minuten-Grenze, übersprungen:", endpoint, base);
+      return null;
+    }
+    if (!free) calls++;
     if (/request limit for the day/i.test(msg)) { stopped = "Tageskontingent von API-Football aufgebraucht"; budget = calls; }
-    log("  ! API-Fehler", endpoint, qs, msg);
-    const win = msg.match(/from (\d{4}-\d{2}-\d{2}) to (\d{4}-\d{2}-\d{2})/);
-    if (win) dateWindow = {from: win[1], to: win[2]};
+    log("  ! API-Fehler", endpoint, base, msg);
     return null;
   }
   return null;
@@ -183,176 +187,135 @@ function slimDetail(f) {
 const isRich = d => (d.lineups && d.lineups.length) || (d.statistics && d.statistics.length);
 
 /* ---------------- Hauptablauf ---------------- */
-async function main() {
-  const today = ymd(new Date());
-  const hourBerlin = Number(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hour12: false }).format(new Date()));
-  log(`Lauf: ${new Date().toISOString()} (Berlin ${today}, ${hourBerlin} Uhr) · Quelle: ${KEY ? "API-Football direkt" : WORKER}`);
+const FERTIG = s => DONE.has(s) || DONE_NODETAIL.has(s) || DEAD.has(s);
+const short = f => f.fixture.status.short;
+const tageListe = () => fs.existsSync(path.join(DATA, "tage")) ? fs.readdirSync(path.join(DATA, "tage")).filter(f => f.endsWith(".json")).map(f => f.slice(0, 10)).sort() : [];
 
-  // Kontingent abfragen (zählt bei API-Football nicht mit)
+// Ist seit dem letzten Abruf vermutlich ein Spiel zu Ende gegangen?
+function listeFaellig(d, today) {
+  const day = readJSON(dayFile(d), null);
+  if (!day) return true;
+  const now = Date.now(), alt = now - Date.parse(day.updated);
+  if (d === today && alt > 8 * 3600e3) return true;
+  return day.fixtures.some(f => !FERTIG(short(f)) && f.fixture.timestamp * 1000 + 105 * 60e3 < now) && alt > 20 * 60e3;
+}
+
+async function main() {
+  const today = ymd(new Date()), gestern = addDays(today, -1), now = Date.now();
+  log(`Lauf (${MODE}): ${new Date().toISOString()} · Quelle: ${KEY ? "API-Football direkt" : "Worker"}`);
+  const faellig = [today, gestern].filter(d => listeFaellig(d, today));
+  if (MODE === "listen" && !faellig.length) { log("Keine neuen Ergebnisse fällig."); return; }
+
+  // Kontingent (die Status-Abfrage zählt nicht mit)
   const st = await api("status", {}, { free: true });
   const req = st && st.requests ? st.requests : null;
+  const prevIx = readJSON(path.join(DATA, "index.json"), {});
   const limit = req ? req.limit_day : 100;
-  const used = req ? req.current : 0;
+  const gleicherTag = (prevIx.updated || "").slice(0, 10) === new Date().toISOString().slice(0, 10);
+  const used = req ? req.current : (gleicherTag && prevIx.plan ? prevIx.plan.used : 0);
   const pro = limit > 1000;
   const free = Math.max(0, limit - used - RESERVE);
-  if (pro) budget = Math.min(free, 400);
-  else {
-    // Gratis-Plan: Abrufe über den Tag verteilen, damit abends (wenn die meisten Spiele enden) genug übrig ist.
-    // Das Kontingent wird um 0 Uhr UTC zurückgesetzt. Anteile pro geplantem Lauf (UTC-Stunde):
-    const SHARE = { 0: 10, 5: 10, 11: 6, 13: 6, 15: 8, 17: 12, 19: 14, 21: 14, 23: 16 };
-    const h = new Date().getUTCHours();
-    const keep = Object.entries(SHARE).filter(([hh]) => Number(hh) > h).reduce((s, [, v]) => s + v, 0);
-    budget = Math.max(Math.min(free, SHARE[h] || 6), free - keep);
-  }
+  // Gratis-Plan: bis 11 Uhr UTC höchstens 35, bis 17 Uhr 55 Abrufe – der Rest bleibt für den Abend
+  const h = new Date().getUTCHours();
+  const deckel = h < 11 ? 35 : h < 17 ? 55 : limit;
+  budget = pro ? Math.min(free, 400) : Math.min(free, Math.max(3, deckel - used));
   if (MAX_RUN) budget = Math.min(budget, MAX_RUN);
-  log(`Kontingent: ${used}/${limit} verbraucht → dieser Lauf darf ${budget} Abrufe machen`);
-  if (!st) log("  (Status nicht lesbar – rechne vorsichtig mit Gratis-Plan)");
+  log(`Kontingent: ${used}/${limit}${req ? "" : " (geschätzt)"} → dieser Lauf darf ${budget} Abrufe machen`);
 
-  /* 1) Tageslisten aktualisieren: heute, gestern und alle gespeicherten Tage mit offenen Spielen */
-  const dates = new Set([today]);
-  if (hourBerlin < 10) dates.add(addDays(today, -1));
-  for (let i = 1; i <= 7; i++) {
-    const d = addDays(today, -i);
-    const day = readJSON(dayFile(d), null);
-    if (day && day.fixtures.some(f => !DONE.has(f.fixture.status.short) && !DONE_NODETAIL.has(f.fixture.status.short) && !DEAD.has(f.fixture.status.short))) dates.add(d);
-  }
-  const touched = new Set();
-  for (const d of [...dates].sort().reverse()) {
+  /* 1) Ergebnisse: heute und gestern (nur diese Tage gibt der Gratis-Plan als Liste her) */
+  let gotLists = 0;
+  for (const d of faellig) {
     const list = await api("fixtures", { date: d, timezone: TZ });
-    if (!list) break;
+    if (!list) continue;
     const mine = list.filter(wanted).map(slimFixture);
     writeJSON(dayFile(d), { date: d, updated: new Date().toISOString(), fixtures: mine });
-    touched.add(d);
-    log(`Tag ${d}: ${mine.length} Spiele (${mine.filter(f => DONE.has(f.fixture.status.short)).length} beendet)`);
+    gotLists++;
+    log(`Tag ${d}: ${mine.length} Spiele (${mine.filter(f => DONE.has(short(f))).length} beendet)`);
   }
 
-  /* 2) Aufgabenliste: Details für beendete Spiele, Tabellen, alte Tage nachholen */
-  const files = fs.existsSync(path.join(DATA, "tage")) ? fs.readdirSync(path.join(DATA, "tage")).filter(f => f.endsWith(".json")).map(f => f.slice(0, 10)).sort() : [];
-  const pending = [];          // {id, date, score}
-  const tablesNeeded = new Map(); // leagueId -> {league, season, lastMatchTs}
-  const tables = readJSON(path.join(DATA, "tabellen", "_stand.json"), {});
-  const now = Date.now();
-  for (const d of files) {
-    const day = readJSON(dayFile(d), null); if (!day) continue;
-    const age = Math.round((Date.parse(today) - Date.parse(d)) / 864e5);
-    for (const f of day.fixtures) {
-      if (!DONE.has(f.fixture.status.short)) continue;
-      if (now - f.fixture.timestamp * 1000 < 115 * 60e3) continue;   // frisch beendet → Daten noch nicht final, später
-      const mf = matchFile(f.fixture.id, d);
-      const have = readJSON(mf, null);
-      let score = f.league.rank + Math.min(age, 60) * 40;
-      if (have) {
-        if (isRich(have) || age > 1 || have.retried) continue;          // schon komplett
-        if (!pro && f.league.rank >= 500) continue;                    // Gratis-Plan: untere Ligen nicht nochmal
-        score += 3000;                                                  // nur Grunddaten → später nochmal versuchen
-      }
-      pending.push({ id: f.fixture.id, date: d, score, retry: !!have });
-      // Tabelle: Liga hatte ein beendetes Spiel nach der letzten Tabellen-Aktualisierung
-      if (!CUPS.has(f.league.id)) {
-        const t = tables[f.league.id];
-        const ts = f.fixture.timestamp * 1000;
-        if (!t || t.at < ts + 100 * 60e3) {
-          const cur = tablesNeeded.get(f.league.id);
-          if (!cur || cur.lastTs < ts) tablesNeeded.set(f.league.id, { league: f.league, season: f.league.season, lastTs: ts, age });
+  /* 2) Aufgaben: fehlende Ergebnisse älterer Tage nachholen + Details für beendete Spiele */
+  let gotDetails = 0, gotFix = 0, offen = 0, luecken = 0;
+  if (MODE !== "listen") {
+    const tasks = [];
+    for (const d of tageListe()) {
+      const day = readJSON(dayFile(d), null); if (!day) continue;
+      const age = Math.round((Date.parse(today) - Date.parse(d)) / 864e5);
+      for (const f of day.fixtures) {
+        const rank = f.league.rank, unten = f.league.country === "Germany" && rank >= 20;
+        const ende = f.fixture.timestamp * 1000 + 115 * 60e3;
+        if (!FERTIG(short(f))) {
+          if (age < 2 || ende > now) continue;                                // heute/gestern kommt über die Liste
+          luecken++;
+          if (f._c && now - f._c < 3 * 864e5) continue;                       // kürzlich geprüft
+          tasks.push({ id: f.fixture.id, date: d, score: rank + 20 + (unten ? 300 : 0) });
+          continue;
         }
+        if (!DONE.has(short(f)) || ende > now) continue;
+        const have = readJSON(matchFile(f.fixture.id, d), null);
+        if (have && (isRich(have) || have.retried || age > 1 || rank >= 500)) continue;
+        offen++;
+        tasks.push({ id: f.fixture.id, date: d, retry: !!have, score: rank + 100 + Math.min(age, 60) * 40 + (unten ? 400 : 0) + (have ? 3000 : 0) });
       }
     }
-    // auch Ligen ohne neue Spiele, die noch nie eine Tabelle hatten (nur aktuelle Woche)
-  }
-  pending.sort((a, b) => a.score - b.score);
-
-  const tasks = [];
-  // Details in Paketen à 20 Spiele, nach Wichtigkeit sortiert
-  // Pro-Plan: 20 Spiele pro Abruf · Gratis-Plan: nur 1 Spiel pro Abruf (Sammelabruf gesperrt)
-  const per = pro ? 20 : 1;
-  for (let i = 0; i < pending.length; i += per) {
-    const chunk = pending.slice(i, i + per);
-    tasks.push({ kind: "details", score: chunk[0].score, chunk });
-  }
-  // Tabellen: wichtige Ligen fast gleich wichtig wie Details, untere deutsche Ligen später
-  for (const [id, t] of tablesNeeded) {
-    if (t.age > 3) continue;
-    tasks.push({ kind: "table", score: t.league.rank + 15 + t.age * 40, id, t });
-  }
-  // Alte Spieltage nachholen (nur Liste; die Details kommen in späteren Läufen)
-  const haveDays = new Set(files);
-  const prevIx = readJSON(path.join(DATA, "index.json"), {});
-  const minBack = !pro && prevIx.window ? addDays(today, -1) : BACKFILL_FROM;   // Gratis-Plan: nur gestern bis morgen erlaubt
-  let back = addDays(today, -1), backCount = 0;
-  while (back >= minBack && backCount < 3) {
-    if (!haveDays.has(back)) { tasks.push({ kind: "backfill", score: 6000 + backCount, date: back }); backCount++; }
-    back = addDays(back, -1);
-  }
-  tasks.sort((a, b) => a.score - b.score);
-  log(`Offen: ${pending.length} Spiele ohne Details, ${tablesNeeded.size} Tabellen, ${backCount} alte Tage`);
-
-  /* 3) Abarbeiten, solange Budget da ist */
-  let gotDetails = 0, gotTables = 0, gotDays = 0;
-  for (const t of tasks) {
-    if (calls >= budget) break;
-    if (t.kind === "backfill" && dateWindow && (t.date < dateWindow.from || t.date > dateWindow.to)) continue;
-    if (t.kind === "details") {
-      const ids = t.chunk.map(x => x.id);
-      const r = await api("fixtures", ids.length > 1 ? { ids: ids.join("-"), timezone: TZ } : { id: ids[0], timezone: TZ });
+    tasks.sort((a, b) => a.score - b.score);
+    log(`Offen: ${luecken} fehlende Ergebnisse, ${offen} Spiele ohne Details`);
+    const per = pro ? 20 : 1;                                                 // Sammelabruf nur im Pro-Plan erlaubt
+    for (let i = 0; i < tasks.length && calls < budget && !zeitUm(); i += per) {
+      const chunk = tasks.slice(i, i + per), ids = chunk.map(x => x.id);
+      const r = await api("fixtures", per > 1 && ids.length > 1 ? { ids: ids.join("-"), timezone: TZ } : { id: ids[0], timezone: TZ });
       if (!r) { if (stopped) break; continue; }
       for (const f of r) {
-        const m = t.chunk.find(x => x.id === f.fixture.id); if (!m) continue;
-        const det = slimDetail(f);
-        if (m.retry) det.retried = true;
-        writeJSON(matchFile(f.fixture.id, m.date), det);
-        touched.add(m.date);
-        gotDetails++;
+        const m = chunk.find(x => x.id === f.fixture.id); if (!m) continue;
+        const day = readJSON(dayFile(m.date), null), k = day.fixtures.findIndex(x => x.fixture.id === m.id);
+        const neu = slimFixture(f), warOffen = !FERTIG(short(day.fixtures[k]));
+        neu._c = Date.now();
+        if (ymd(new Date(neu.fixture.timestamp * 1000)) !== m.date) {         // Spiel wurde verlegt
+          neu.verlegtAuf = neu.fixture.date; neu.fixture = { ...day.fixtures[k].fixture, status: { short: "PST", elapsed: null, extra: null } };
+          neu.goals = { home: null, away: null };
+        }
+        if (DONE.has(short(neu))) {
+          const det = slimDetail(f);
+          if (m.retry) det.retried = true;
+          writeJSON(matchFile(m.id, m.date), det);
+          gotDetails++;
+        }
+        if (warOffen && FERTIG(short(neu))) { gotFix++; luecken--; }
+        day.fixtures[k] = neu;
+        writeJSON(dayFile(m.date), day);
       }
-    } else if (t.kind === "table") {
-      const r = await api("standings", { league: t.id, season: t.t.season });
-      if (!r) { if (stopped) break; continue; }
-      const L = r[0] && r[0].league;
-      if (!L) { tables[t.id] = { at: Date.now(), none: true }; continue; }
-      const standings = (L.standings || []).map(g => g.map(x => ({
-        rank: x.rank, team: { id: x.team.id, name: x.team.name, logo: x.team.logo }, points: x.points, goalsDiff: x.goalsDiff,
-        group: x.group, form: x.form, description: x.description,
-        all: { played: x.all.played, win: x.all.win, draw: x.all.draw, lose: x.all.lose, goals: x.all.goals }
-      })));
-      writeJSON(tableFile(t.id), { league: { id: L.id, name: L.name, country: L.country, logo: L.logo, season: L.season }, updated: new Date().toISOString(), standings });
-      tables[t.id] = { at: Date.now(), name: L.name, season: L.season };
-      gotTables++;
-    } else if (t.kind === "backfill") {
-      const list = await api("fixtures", { date: t.date, timezone: TZ });
-      if (!list) { if (stopped) break; continue; }
-      const mine = list.filter(wanted).map(slimFixture);
-      writeJSON(dayFile(t.date), { date: t.date, updated: new Date().toISOString(), fixtures: mine });
-      touched.add(t.date);
-      gotDays++;
     }
   }
-  writeJSON(path.join(DATA, "tabellen", "_stand.json"), tables);
 
-  /* 4) Übersicht schreiben (welche Tage, wie viele Spiele, welche mit Details) */
-  const all = fs.existsSync(path.join(DATA, "tage")) ? fs.readdirSync(path.join(DATA, "tage")).filter(f => f.endsWith(".json")).map(f => f.slice(0, 10)).sort() : [];
-  const days = {};
-  for (const d of all) {
+  /* 3) Übersicht + Saison-Datei (Grundlage für Vereinsseiten, Form und Suche) */
+  const days = {}, S = { teams: {}, ligen: {}, spiele: [] };
+  for (const d of tageListe()) {
     const day = readJSON(dayFile(d), null); if (!day) continue;
     let det = 0, fin = 0, changed = false;
     for (const f of day.fixtures) {
-      if (DONE.has(f.fixture.status.short) || DONE_NODETAIL.has(f.fixture.status.short)) fin++;
-      const ex = fs.existsSync(matchFile(f.fixture.id, d));
+      const s = short(f), ex = fs.existsSync(matchFile(f.fixture.id, d));
+      if (DONE.has(s) || DONE_NODETAIL.has(s)) {
+        fin++;
+        const H = f.teams.home, A = f.teams.away;
+        S.teams[H.id] = [H.name, H.logo]; S.teams[A.id] = [A.name, A.logo];
+        S.ligen[f.league.id] = [f.league.name, f.league.country, f.league.logo, f.league.rank, f.league.season];
+        S.spiele.push([d, f.fixture.id, f.league.id, H.id, A.id, f.goals.home, f.goals.away, H.winner === true ? 1 : A.winner === true ? 2 : 0, ex ? 1 : 0]);
+      }
       if (ex) det++;
       if (!!f._d !== ex) { f._d = ex ? 1 : 0; changed = true; }
     }
     if (changed) writeJSON(dayFile(d), day);
     days[d] = { n: day.fixtures.length, f: fin, d: det };
   }
-  const tableList = {};
-  for (const [id, t] of Object.entries(tables)) if (!t.none && fs.existsSync(tableFile(id))) tableList[id] = { name: t.name, season: t.season, at: new Date(t.at).toISOString() };
+  writeJSON(path.join(DATA, "saison.json"), S);
   writeJSON(path.join(DATA, "index.json"), {
-    updated: new Date().toISOString(),
-    plan: { used: used + calls, limit, pro },
-    days, tables: tableList, window: dateWindow || prevIx.window || null,
-    lastRun: { calls, details: gotDetails, tables: gotTables, backfill: gotDays, open: Math.max(0, pending.length - gotDetails), note: stopped || null }
+    updated: new Date().toISOString(), plan: { used: used + calls, limit, pro }, days,
+    lastRun: { calls, details: gotDetails, nachgeholt: gotFix, listen: gotLists, luecken, note: stopped || null }
   });
-  if (dateWindow) log(`Hinweis: Der Gratis-Plan erlaubt nur Tage von ${dateWindow.from} bis ${dateWindow.to}.`);
-  log(`Fertig: ${calls} Abrufe · ${gotDetails} Spiele mit Details · ${gotTables} Tabellen · ${gotDays} alte Tage${stopped ? " · Stopp: " + stopped : ""}`);
+  log(`Fertig: ${calls} Abrufe (${abgelehnt} abgelehnt) · ${gotLists} Tageslisten · ${gotFix} Ergebnisse nachgeholt · ${gotDetails} Spiele mit Details${stopped ? " · Stopp: " + stopped : ""}`);
 }
 
 main().catch(e => { console.error(e); LOGLINES.push("FEHLER: " + (e && e.stack || e)); process.exitCode = 1; })
-  .finally(() => { try { writeJSON(path.join(DATA, "protokoll.json"), {at: new Date().toISOString(), lines: LOGLINES.slice(-200)}); } catch (e) {} });
+  .finally(() => {
+    if (MODE === "listen" && !calls && !abgelehnt) return;
+    try { writeJSON(path.join(DATA, "protokoll.json"), { at: new Date().toISOString(), lines: LOGLINES.slice(-200) }); } catch (e) {}
+  });
