@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06080c">
 <title>Bayazit Fußball-Ergebnisse</title>
-<meta name="description" content="Ergebnisse, Tabellen, Aufstellungen.">
+<meta name="description" content="Ergebnisse, Aufstellungen, Vereine und Form.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="de_DE">
 <meta property="og:title" content="Bayazit Fußball-Ergebnisse">
-<meta property="og:description" content="Ergebnisse, Tabellen, Aufstellungen.">
+<meta property="og:description" content="Ergebnisse, Aufstellungen, Vereine und Form.">
 <meta property="og:url" content="https://fussball.kompassapps.de/">
 <meta property="og:image" content="https://fussball.kompassapps.de/vorschau.jpg">
 <meta property="og:image:width" content="1200">
@@ -79,7 +79,8 @@ main{padding:12px 0 30px}
 .star{font-size:16px;color:var(--mut);width:28px;height:28px;flex:0 0 auto}
 .star.on{color:var(--warn)}
 .coll{width:22px;color:var(--mut);flex:0 0 auto;font-size:12px}
-.match{display:grid;grid-template-columns:54px 1fr auto 14px;gap:10px;align-items:center;padding:8px 10px 8px 12px;border-top:1px solid var(--line);cursor:pointer}
+.match>div{min-width:0}
+.match{display:grid;grid-template-columns:54px minmax(0,1fr) auto 14px;gap:10px;align-items:center;padding:8px 10px 8px 12px;border-top:1px solid var(--line);cursor:pointer}
 .match:first-of-type{border-top:0}
 .match:hover{background:color-mix(in srgb,var(--acc) 5%,transparent)}
 .mtime{font:600 11px var(--mono);color:var(--mut);text-align:center;line-height:1.3}
@@ -159,8 +160,8 @@ footer a{color:var(--mut);text-decoration:underline}
 .cap{position:absolute;top:-8px;left:-10px;font-size:9px;background:#fff;color:#111;border-radius:50%;width:13px;height:13px;display:grid;place-items:center;font-weight:800}
 .pic{position:absolute;top:50%;right:calc(100% + 2px);transform:translateY(-50%);font-size:10px;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:flex-end;gap:1px;line-height:1.1}
 .pic .card-y,.pic .card-r{width:8px;height:11px}
-.bench{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media (max-width:540px){.bench{grid-template-columns:1fr}}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:540px){.bench{grid-template-columns:minmax(0,1fr)}}
 .grp{font:700 11px var(--mono);color:var(--mut);margin:12px 0 4px}
 .prow{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:13px}
 .prow .no{width:22px;text-align:right;color:var(--mut);font:600 12px var(--mono)}
@@ -206,6 +207,23 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
 .dsep:first-child{border-top:0}
 .btn{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 13px;font:700 12.5px var(--mono)}
 .btn:hover{border-color:var(--acc)}
+.btn.wide{display:block;width:100%;margin:6px 0 14px;padding:12px}
+.teil{text-align:center;margin:-2px 12px 12px}
+.hlink{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--txt)}
+.hls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 6px}
+.hl{text-align:left;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 10%,var(--card)),var(--card) 65%);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+.hl b{display:block;font:800 24px var(--mono);margin:4px 0 2px}
+.hl .hn{display:block;font-size:13px;line-height:1.3}
+.hl small{color:var(--mut);font-size:11.5px}
+.hl .lb{display:block;letter-spacing:.3px;text-transform:none;font-size:11px}
+@media (max-width:620px){.hls{grid-template-columns:1fr}.hl{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;padding:8px 12px}.hl .lb{grid-column:1/-1}.hl b{grid-row:2/4;margin:0;font-size:22px}}
+.vt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.vchip{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:13px;color:var(--txt)}
+.form.gross{justify-content:flex-start;gap:4px;flex-wrap:wrap}.form.gross i{width:24px;height:24px;font-size:12px;border-radius:6px}
+a.tcell{color:var(--txt)}
+@media (max-width:400px){.seg button{padding:8px 7px;font-size:11px}.tab{padding:8px 7px;font-size:11px}.k{min-width:76px;padding:8px 9px}.hero{margin:8px}}
+body.srch .sp{display:none}
+@media (max-width:400px){.tcell .tn{max-width:118px}.brand{font-size:12px}.match{grid-template-columns:46px minmax(0,1fr) auto 12px;gap:8px}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:9px 16px;border-radius:999px;font:600 13px var(--mono);z-index:99;opacity:0;transition:opacity .25s;pointer-events:none;max-width:92vw;text-align:center}
 .toast.show{opacity:1}
 </style>
@@ -258,9 +276,10 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px}
    Diese Seite liest nur gespeicherte Dateien → keine Abruf-Grenzen beim Anschauen.
    ===================================================================== */
 const TZ = "Europe/Berlin";
-const RELOAD_MIN = 10;   // alle 10 Minuten nachsehen, ob neue Ergebnisse gespeichert wurden
+const RELOAD_MIN = 5;   // alle 5 Minuten nachsehen, ob neue Ergebnisse gespeichert wurden
 
 const COUNTRY_DE = {Germany:"Deutschland",World:"International & Europapokal",England:"England",Spain:"Spanien",Italy:"Italien",France:"Frankreich",Turkey:"Türkei","Türkiye":"Türkei",Netherlands:"Niederlande",Portugal:"Portugal",Austria:"Österreich",Switzerland:"Schweiz",Belgium:"Belgien",Scotland:"Schottland",Greece:"Griechenland",Denmark:"Dänemark",Poland:"Polen","Czech-Republic":"Tschechien",Croatia:"Kroatien",Sweden:"Schweden",Norway:"Norwegen",Brazil:"Brasilien",Argentina:"Argentinien",USA:"USA",Mexico:"Mexiko","Saudi-Arabia":"Saudi-Arabien",Japan:"Japan"};
+const NATION_DE = {"Germany":"Deutschland","Austria":"Österreich","Switzerland":"Schweiz","Turkey":"Türkei","Türkiye":"Türkei","France":"Frankreich","Italy":"Italien","Spain":"Spanien","Netherlands":"Niederlande","Belgium":"Belgien","Denmark":"Dänemark","Norway":"Norwegen","Sweden":"Schweden","Poland":"Polen","Croatia":"Kroatien","Serbia":"Serbien","Hungary":"Ungarn","Romania":"Rumänien","Greece":"Griechenland","Scotland":"Schottland","Ireland":"Irland","Rep. Of Ireland":"Irland","Northern Ireland":"Nordirland","Bosnia & Herzegovina":"Bosnien-Herzegowina","Czech Republic":"Tschechien","Czechia":"Tschechien","Slovakia":"Slowakei","Slovenia":"Slowenien","Albania":"Albanien","Bulgaria":"Bulgarien","Georgia":"Georgien","Finland":"Finnland","Iceland":"Island","Estonia":"Estland","Latvia":"Lettland","Lithuania":"Litauen","Luxembourg":"Luxemburg","Belarus":"Belarus","Moldova":"Moldau","Montenegro":"Montenegro","North Macedonia":"Nordmazedonien","FYR Macedonia":"Nordmazedonien","Cyprus":"Zypern","Faroe Islands":"Färöer","Armenia":"Armenien","Azerbaijan":"Aserbaidschan","Kazakhstan":"Kasachstan","Brazil":"Brasilien","Argentina":"Argentinien","Mexico":"Mexiko","South Korea":"Südkorea","Saudi Arabia":"Saudi-Arabien","Morocco":"Marokko","Egypt":"Ägypten","Algeria":"Algerien","Tunisia":"Tunesien","Cameroon":"Kamerun","Ivory Coast":"Elfenbeinküste","South Africa":"Südafrika","Australia":"Australien","New Zealand":"Neuseeland","Colombia":"Kolumbien","Bolivia":"Bolivien","Canada":"Kanada","Jordan":"Jordanien","Iraq":"Irak","Qatar":"Katar","Uzbekistan":"Usbekistan","Cape Verde Islands":"Kap Verde","Congo DR":"DR Kongo"};
 const AREA_COLOR = {Germany:"#f5c542",World:"#5aa9ff"};
 
 /* ---------------- Hilfen ---------------- */
@@ -308,6 +327,8 @@ function roundDe(r) {
   if ((m = r.match(/^Group\s+(\w+)\s*-\s*(\d+)/i))) return "Gruppe " + m[1] + ", " + m[2] + ". Spieltag";
   if ((m = r.match(/^Group Stage\s*-\s*(\d+)/i))) return "Gruppenphase, " + m[1] + ". Spieltag";
   if ((m = r.match(/^League\s+(\w)\s*-\s*(\d+)/i))) return "Liga " + m[1] + ", " + m[2] + ". Spieltag";
+  if ((m = r.match(/^(\d+)(st|nd|rd|th) Round$/i))) return m[1] + ". Runde";
+  if ((m = r.match(/^(.*\S)\s*-\s*(\d+)$/))) return m[2] + ". Spieltag";
   return ROUND_MAP[r] || r.replace("Round of", "Runde der letzten");
 }
 function statusShort(f) {
@@ -344,21 +365,29 @@ function statusLong(f) {
 /* ---------------- Daten laden (gespeicherte Dateien) ---------------- */
 const fileCache = new Map();
 function bust() { return Math.floor(Date.now() / (RELOAD_MIN * 60e3)); }
+// Nationalmannschaften auf Deutsch
+const nat = t => { if (t && NATION_DE[t.name]) t.name = NATION_DE[t.name]; };
+function deutsch(j) {
+  for (const f of j.fixtures || (j.fixture && j.fixture.teams ? [j.fixture] : [])) { nat(f.teams.home); nat(f.teams.away); }
+  for (const l of j.lineups || []) nat(l.team);
+  if (j.spiele && j.teams) for (const t of Object.values(j.teams)) if (NATION_DE[t[0]]) t[0] = NATION_DE[t[0]];
+  return j;
+}
 async function getJSON(url, fresh) {
   const key = url;
   if (!fresh && fileCache.has(key)) return fileCache.get(key);
-  const p = fetch(`${url}?v=${bust()}`, {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const p = fetch(`${url}?v=${bust()}`, {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(deutsch);
   fileCache.set(key, p);
   try { return await p; } catch (e) { fileCache.delete(key); throw e; }
 }
 const loadIndex = fresh => getJSON("data/index.json", fresh);
 const loadDay = (d, fresh) => getJSON(`data/tage/${d}.json`, fresh);
 const loadMatch = (id, d) => getJSON(`data/spiele/${d.slice(0, 7)}/${id}.json`);
-const loadTable = id => getJSON(`data/tabellen/${id}.json`);
+const loadSaison = () => getJSON("data/saison.json").catch(() => ({teams: {}, ligen: {}, spiele: []}));
 
 /* ---------------- Zustand ---------------- */
 const state = {
-  index: null, date: null, day: null, filter: store.get("fe_filter", "all"), q: "",
+  index: null, S: null, showOpen: store.get("fe_open", false), date: null, day: null, filter: store.get("fe_filter", "all"), q: "",
   fav: {leagues: new Set(store.get("favLeagues", [])), teams: new Set(store.get("favTeams", []))},
   collapsed: new Set(store.get("collapsed", [])),
   route: {type: "list"}, match: null, detail: null, matchTab: "overview", league: null, leagueTab: "table", navDepth: 0
@@ -467,15 +496,15 @@ function renderList() {
   if (state.day === null) {
     $("#msg").innerHTML = msg; $("#kp").innerHTML = "";
     const t = todayStr();
-    root.innerHTML = `<div class="empty">${state.date > t ? "Für diesen Tag gibt es noch keine Ergebnisse." : state.date < (availDays()[0] || t) ? "Dieser Tag wurde nicht gesammelt. Die Sammlung läuft seit dem 17.11.2026 – ab dann ist jeder Tag gespeichert." : "Für diesen Tag wurden noch keine Spiele gespeichert."}</div>`;
+    root.innerHTML = `<div class="empty">${state.date > t ? "Für diesen Tag gibt es noch keine Ergebnisse." : state.date < (availDays()[0] || t) ? "Dieser Tag wurde nicht gesammelt. Die Sammlung läuft seit dem 17.11.2026 – ab dann ist jeder Tag gespeichert." : "Für diesen Tag sind noch keine Spiele gespeichert."}</div>`;
     return;
   }
   let list = state.day.fixtures;
-  const open = list.filter(f => isDone(f) && !f._d).length;
   const upcoming = list.filter(f => !isDone(f) && !["PST", "CANC", "ABD"].includes(f.fixture.status.short)).length;
-  const recent = state.date >= addDays(todayStr(), -1);
-  if (open && recent) msg += `<div class="note warn">Bei ${open} beendeten Spielen fehlen noch Aufstellung und Statistik. Sie werden nach und nach geholt – wichtige Ligen zuerst (Gratis-Plan: ca. 90 Spiele pro Tag).</div>`;
-  else if (upcoming && state.date === todayStr()) msg += `<div class="note">${upcoming} Spiele heute sind noch nicht beendet – ihre Ergebnisse kommen nach Abpfiff beim nächsten Abruf.</div>`;
+  const jetzt = Date.now(), heute = state.date === todayStr();
+  const fehlt = list.filter(f => !isDone(f) && !["PST", "CANC", "ABD"].includes(f.fixture.status.short) && f.fixture.timestamp * 1000 + 115 * 60e3 < jetzt).length;
+  if (fehlt) msg += `<div class="note warn">${fehlt === 1 ? "1 Ergebnis fehlt noch und wird" : fehlt + " Ergebnisse fehlen noch und werden"} automatisch nachgeholt – wichtige Ligen zuerst.</div>`;
+  else if (heute && upcoming) msg += `<div class="note">Noch ${upcoming} ${upcoming === 1 ? "Spiel" : "Spiele"} heute – die Ergebnisse kommen etwa stündlich nach Abpfiff.</div>`;
   $("#msg").innerHTML = msg;
   renderKP(list);
   if (state.filter === "de") list = list.filter(f => countryOf(f.league) === "Germany");
@@ -485,12 +514,17 @@ function renderList() {
     const q = norm(state.q);
     list = list.filter(f => norm(f.teams.home.name).includes(q) || norm(f.teams.away.name).includes(q) || norm(f.league.name).includes(q));
   }
+  const offen = list.filter(f => !isDone(f));
+  if (!state.showOpen && offen.length < list.length) list = list.filter(isDone);
+  const schalter = offen.length ? `<button class="btn wide" data-open="1">${state.showOpen ? "✓ Nur fertige Spiele zeigen" : `＋ ${offen.length} Spiele ohne Ergebnis auch zeigen`}</button>` : "";
+  const treffer = vereinsTreffer();
+  if (!list.length && treffer) { root.innerHTML = treffer; return; }
   if (!list.length) {
     const why = state.filter === "fav" ? "Keine Spiele deiner Favoriten an diesem Tag. Markiere Ligen mit ☆ oder Teams in der Spielansicht." : state.q ? "Nichts gefunden." : "An diesem Tag gibt es keine Spiele in dieser Auswahl.";
     root.innerHTML = `<div class="empty">${why}</div>`;
     return;
   }
-  let html = "", last = null, opened = false;
+  let html = treffer + (state.q ? "" : hoehepunkte(list)), last = null, opened = false;
   for (const g of groupFixtures(list)) {
     const sec = state.fav.leagues.has(g.league.id) ? "★ Favoriten" : countryLabel(countryOf(g.league));
     if (sec !== last) {
@@ -501,20 +535,121 @@ function renderList() {
     html += leagueBlock(g);
   }
   if (opened) html += "</div>";
-  root.innerHTML = html;
+  root.innerHTML = html + schalter;
+}
+/* ---------------- Höhepunkte, Vereine, Form ---------------- */
+function hoehepunkte(list) {
+  const L = list.filter(f => isDone(f) && f.goals.home != null);
+  if (L.length < 4) return "";
+  const wichtig = f => f.league.rank ?? 9999, S = f => f.goals.home + f.goals.away, D = f => Math.abs(f.goals.home - f.goals.away);
+  const best = (w) => L.slice().sort((a, b) => w(b) - w(a) || wichtig(a) - wichtig(b))[0];
+  const tor = best(S), rest = L.filter(f => f !== tor);
+  const sieg = rest.slice().sort((a, b) => D(b) - D(a) || wichtig(a) - wichtig(b))[0];
+  const aus = rest.filter(f => f !== sieg && f.goals.away > f.goals.home).sort((a, b) => D(b) - D(a) || wichtig(a) - wichtig(b))[0];
+  const k = (t, f) => f ? `<button class="hl" data-match="${f.fixture.id}" data-mday="${state.date}"><span class="lb">${t}</span><b>${f.goals.home}:${f.goals.away}</b><span class="hn">${esc(f.teams.home.name)} – ${esc(f.teams.away.name)}</span><small>${esc(f.league.name)}</small></button>` : "";
+  return `<div class="hls">${k("🔥 Meiste Tore", tor)}${k("💪 Höchster Sieg", sieg)}${k("🚌 Auswärtssieg", aus)}</div>`;
+}
+function vereinsTreffer() {
+  if (!state.q || state.q.length < 2 || !state.S) return "";
+  const q = norm(state.q), T = Object.entries(state.S.teams).filter(([, t]) => norm(t[0]).includes(q)).sort((a, b) => norm(a[1][0]).indexOf(q) - norm(b[1][0]).indexOf(q) || a[1][0].length - b[1][0].length).slice(0, 12);
+  if (!T.length) return "";
+  return `<div class="ctry">Vereine – alle gespeicherten Spiele</div><div class="vt">${T.map(([id, t]) => `<a class="vchip" href="#/verein/${id}">${logoHTML({name: t[0], logo: t[1]}, 18)}${esc(t[0])}</a>`).join("")}</div>`;
+}
+const spieleVon = id => state.S ? state.S.spiele.filter(s => s[3] === id || s[4] === id).sort((a, b) => a[0] < b[0] ? 1 : a[0] > b[0] ? -1 : 0) : [];
+const ausgang = (s, id) => s[7] === 0 ? "D" : (s[7] === 1) === (s[3] === id) ? "W" : "L";
+function formHTML(L, id, n) { return `<div class="form gross">${L.slice(0, n).reverse().map(s => `<i class="${ausgang(s, id)}" title="${s[5]}:${s[6]}">${FORM_DE[ausgang(s, id)]}</i>`).join("")}</div>`; }
+function alsSpiel(s) {
+  const T = id => { const t = state.S.teams[id] || ["?", ""]; return {id, name: t[0], logo: t[1]}; }, l = state.S.ligen[s[2]] || ["", "", "", 9999];
+  return {fixture: {id: s[1], date: s[0] + "T12:00:00Z", timestamp: 0, status: {short: "FT"}}, league: {id: s[2], name: l[0], country: l[1], logo: l[2]}, _d: s[8],
+    teams: {home: {...T(s[3]), winner: s[7] === 0 ? null : s[7] === 1}, away: {...T(s[4]), winner: s[7] === 0 ? null : s[7] === 2}}, goals: {home: s[5], away: s[6]}, score: {}};
+}
+function bilanz(L, id) {
+  const b = {n: L.length, W: 0, D: 0, L: 0, t: 0, g: 0};
+  for (const s of L) { b[ausgang(s, id)]++; const h = s[3] === id; b.t += h ? s[5] : s[6]; b.g += h ? s[6] : s[5]; }
+  return b;
+}
+const komma = x => x.toFixed(1).replace(".", ",");
+const seit = () => { const d = availDays()[0]; return d ? `${dLabel(d)}${d.slice(0, 4)}` : ""; };
+async function openVerein(id) {
+  showSheet(); $("#sheetScroll").scrollTop = 0;
+  state.S = await loadSaison();
+  if (state.route.type !== "verein" || state.route.id !== id) return;
+  const t = state.S.teams[id], L = spieleVon(id);
+  if (!t) { setSheet('<div class="pane"><div class="note warn">Zu diesem Verein ist noch kein Ergebnis gespeichert.</div></div>', "Verein"); return; }
+  const b = bilanz(L, id), fav = state.fav.teams.has(id), heim = bilanz(L.filter(s => s[3] === id), id), ausw = bilanz(L.filter(s => s[4] === id), id);
+  const zeile = (n, x) => `<tr><td class="t">${n}</td><td>${x.n}</td><td>${x.W}</td><td>${x.D}</td><td>${x.L}</td><td>${x.t}:${x.g}</td></tr>`;
+  let sp = "", monat = "";
+  for (const s of L) {
+    const m = new Date(s[0] + "T12:00:00Z").toLocaleDateString("de-DE", {month: "long", year: "numeric", timeZone: "UTC"});
+    if (m !== monat) { sp += `<div class="dsep">${m}</div>`; monat = m; }
+    sp += matchRow(alsSpiel(s), {showDate: true, day: s[0], liga: 1});
+  }
+  setSheet(`<div class="lhero">${logoHTML({name: t[0], logo: t[1]}, 48)}<div style="flex:1;min-width:0"><h2>${esc(t[0])}</h2><div>${b.n} gespeicherte ${b.n === 1 ? "Spiel" : "Spiele"} seit ${seit()}</div></div>
+      <button class="star${fav ? " on" : ""}" data-fav-team="${id}" style="font-size:22px" aria-label="Favorit">${fav ? "★" : "☆"}</button></div>
+    <div class="pane"><div class="kp"><div class="k"><b>${b.W}</b>Siege</div><div class="k"><b>${b.D}</b>Unentsch.</div><div class="k"><b>${b.L}</b>Niederl.</div><div class="k"><b>${komma(b.t / b.n)}</b>Tore pro Spiel</div></div>
+    <div class="card"><h3>Form (neuestes rechts)</h3>${formHTML(L, id, 10)}</div>
+    <div class="card"><h3>Heim und Auswärts</h3><table class="tbl"><thead><tr><th class="t"></th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th></tr></thead><tbody>${zeile("Heim", heim)}${zeile("Auswärts", ausw)}${zeile("Gesamt", b)}</tbody></table></div>
+    <div class="lg">${sp}</div></div>`, t[0]);
+}
+async function paneVergleich(f, el) {
+  state.S = await loadSaison();
+  if (state.matchTab !== "cmp" || !state.match || state.match.fixture.id !== f.fixture.id) return;
+  const H = f.teams.home, A = f.teams.away, vor = s => s[0] < state.matchDay;
+  const LH = spieleVon(H.id).filter(vor), LA = spieleVon(A.id).filter(vor), bh = bilanz(LH.slice(0, 5), H.id), ba = bilanz(LA.slice(0, 5), A.id);
+  const block = (t, L) => `<div><div class="grp"><a href="#/verein/${t.id}">${esc(t.name)} ›</a></div>${L.length ? formHTML(L, t.id, 5) + `<div class="lg" style="margin-top:8px">${L.slice(0, 5).map(s => matchRow(alsSpiel(s), {showDate: true, day: s[0]})).join("")}</div>` : '<div class="ntxt">Noch kein früheres Spiel gespeichert.</div>'}</div>`;
+  const z = (n, a, b, wenig) => { const s = a + b || 1; return `<div class="st"><div class="lab"><b class="${(wenig ? a < b : a > b) ? "lead" : ""}">${komma(a)}</b><span>${n}</span><b class="${(wenig ? b < a : b > a) ? "lead" : ""}">${komma(b)}</b></div><div class="bars"><div class="h"><i style="width:${a / s * 100}%"></i></div><div class="a"><i style="width:${b / s * 100}%"></i></div></div></div>`; };
+  const pkt = b => b.n ? (b.W * 3 + b.D) / b.n : 0, q = (x, b) => b.n ? x / b.n : 0;
+  const duell = state.S.spiele.filter(s => s[1] !== f.fixture.id && ((s[3] === H.id && s[4] === A.id) || (s[3] === A.id && s[4] === H.id)));
+  el.innerHTML = `${bh.n && ba.n ? `<div class="card"><h3>Schnitt der letzten 5 Spiele davor</h3>${z("Punkte", pkt(bh), pkt(ba))}${z("Tore", q(bh.t, bh), q(ba.t, ba))}${z("Gegentore", q(bh.g, bh), q(ba.g, ba), 1)}</div>` : ""}
+    <div class="card"><h3>Form vor dem Spiel</h3><div class="bench">${block(H, LH)}${block(A, LA)}</div></div>
+    ${duell.length ? `<div class="card"><h3>Weitere Duelle</h3><div class="lg">${duell.map(s => matchRow(alsSpiel(s), {showDate: true, day: s[0]})).join("")}</div></div>` : ""}
+    <div class="ntxt" style="padding-top:0">Grundlage: gespeicherte Spiele seit ${seit()}</div>`;
+}
+const POKAL = /pokal|cup|copa|coppa|coupe|beker|taça|kupas|champions league|europa|conference|nations|friendl|qualif|euro/i;
+function formTabelle(id) {
+  const T = new Map(), g = t => { if (!T.has(t)) T.set(t, {id: t, n: 0, W: 0, D: 0, L: 0, t: 0, g: 0, f: []}); return T.get(t); };
+  for (const s of state.S.spiele.filter(s => s[2] === id).sort((a, b) => a[0] < b[0] ? -1 : 1)) for (const t of [s[3], s[4]]) {
+    const x = g(t), a = ausgang(s, t), h = s[3] === t; x.n++; x[a]++; x.t += h ? s[5] : s[6]; x.g += h ? s[6] : s[5]; x.f.push(a);
+  }
+  const R = [...T.values()].map(x => ({...x, p: x.W * 3 + x.D})).sort((a, b) => b.p / b.n - a.p / a.n || (b.t - b.g) / b.n - (a.t - a.g) / a.n || b.t - a.t);
+  if (!R.length) return '<div class="card"><div class="ntxt">Noch keine Ergebnisse gespeichert.</div></div>';
+  return `<div class="note">Das ist <b>nicht die offizielle Tabelle</b>: Sie zeigt nur die gespeicherten Spiele seit ${seit()}, sortiert nach Punkten pro Spiel.</div><div class="card"><div class="tblwrap"><table class="tbl"><thead><tr><th>#</th><th class="t">Team</th><th>Sp</th><th class="xs">S</th><th class="xs">U</th><th class="xs">N</th><th class="xs">Tore</th><th class="xs">Pkt</th><th>Pkt/Sp</th><th>Form</th></tr></thead><tbody>${R.map((x, i) => {
+    const t = state.S.teams[x.id];
+    return `<tr class="${state.fav.teams.has(x.id) ? "hl" : ""}"><td class="rk">${i + 1}</td><td class="t"><a class="tcell" href="#/verein/${x.id}">${logoHTML({name: t[0], logo: t[1]}, 18)}<span class="tn">${esc(t[0])}</span></a></td><td>${x.n}</td><td class="xs">${x.W}</td><td class="xs">${x.D}</td><td class="xs">${x.L}</td><td class="xs">${x.t}:${x.g}</td><td class="xs">${x.p}</td><td class="pts">${komma(x.p / x.n)}</td><td><div class="form">${x.f.slice(-4).map(c => `<i class="${c}">${FORM_DE[c]}</i>`).join("")}</div></td></tr>`;
+  }).join("")}</tbody></table></div></div>`;
+}
+function ligaZahlen(id) {
+  const L = state.S.spiele.filter(s => s[2] === id && s[5] != null), n = L.length;
+  if (!n) return '<div class="card"><div class="ntxt">Noch keine Ergebnisse gespeichert.</div></div>';
+  const T = L.reduce((a, s) => a + s[5] + s[6], 0), pr = x => Math.round(x / n * 100) + " %", z = w => L.filter(w).length;
+  const E = new Map(); for (const s of L) { const k = `${Math.max(s[5], s[6])}:${Math.min(s[5], s[6])}`; E.set(k, (E.get(k) || 0) + 1); }
+  const H = L.slice().sort((a, b) => Math.abs(b[5] - b[6]) - Math.abs(a[5] - a[6])).slice(0, 5), top = [...E].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const balken = (n2, v) => `<div class="st"><div class="lab"><span>${n2}</span><b>${pr(v)}</b></div><div class="bars"><div class="a"><i style="width:${v / n * 100}%;background:var(--acc)"></i></div></div></div>`;
+  return `<div class="kp"><div class="k"><b>${n}</b>Spiele</div><div class="k"><b>${T}</b>Tore</div><div class="k"><b>${(T / n).toFixed(2).replace(".", ",")}</b>Tore pro Spiel</div></div>
+    <div class="card"><h3>Ausgang</h3>${balken("Heimsieg", z(s => s[7] === 1))}${balken("Unentschieden", z(s => s[7] === 0))}${balken("Auswärtssieg", z(s => s[7] === 2))}</div>
+    <div class="card"><h3>Tore</h3>${balken("Beide Teams treffen", z(s => s[5] && s[6]))}${balken("3 Tore oder mehr", z(s => s[5] + s[6] > 2))}</div>
+    <div class="card"><h3>Häufigste Ergebnisse</h3><div class="vt">${top.map(([k, v]) => `<span class="vchip"><b>${k}</b> ${v}-mal</span>`).join("")}</div></div>
+    <div class="card"><h3>Höchste Siege</h3><div class="lg">${H.map(s => matchRow(alsSpiel(s), {showDate: true, day: s[0]})).join("")}</div></div>
+    <div class="ntxt">Grundlage: gespeicherte Spiele seit ${seit()}</div>`;
+}
+async function teilen() {
+  const f = state.match; if (!f) return;
+  const text = `⚽ ${f.teams.home.name} ${f.goals.home ?? "–"}:${f.goals.away ?? "–"} ${f.teams.away.name} (${f.league.name}, ${fmtDate(f.fixture.date)})`;
+  try { if (navigator.share) await navigator.share({text, url: location.href}); else { await navigator.clipboard.writeText(text + "\n" + location.href); toast("Ergebnis kopiert"); } } catch (e) {}
 }
 function renderFoot() {
   const ix = state.index;
   if (!ix) { $("#foot").innerHTML = ""; return; }
   const lr = ix.lastRun || {};
   $("#foot").innerHTML = `Letzter automatischer Abruf: ${fmtStamp(ix.updated)}${lr.calls != null ? ` · ${lr.details || 0} Spiele mit Details geholt` : ""}<br>
-    Gesammelt: ${availDays().length} Tage · ${Object.keys(ix.tables || {}).length} Tabellen${ix.plan ? ` · Datenquelle heute ${ix.plan.used}/${ix.plan.limit} Abrufe` : ""}<br>
+    Gesammelt: ${availDays().length} Tage · ${state.S ? state.S.spiele.length.toLocaleString("de-DE") : 0} Ergebnisse · ${state.S ? Object.keys(state.S.teams).length.toLocaleString("de-DE") : 0} Vereine${ix.plan ? ` · Datenquelle heute ${ix.plan.used}/${ix.plan.limit} Abrufe` : ""}<br>
     Daten: API-Football · <a href="chronik/">Fußball-Chronik</a>`;
 }
 
 async function loadIndexAndDay(fresh) {
   try { state.index = await loadIndex(fresh); }
-  catch (e) { state.index = {days: {}, tables: {}}; }
+  catch (e) { state.index = {days: {}}; }
+  loadSaison().then(S => { state.S = S; renderFoot(); if (state.q) renderList(); });
   if (!state.date) state.date = pickDefaultDate();
   renderDays(); renderFoot();
   await showDay(state.date, fresh);
@@ -576,10 +711,10 @@ function renderMatch() {
   const favT = id => state.fav.teams.has(id);
   const team = side => {
     const t = f.teams[side];
-    return `<div class="hteam">${logoHTML(t, 54)}<span>${esc(t.name)}</span>
+    return `<div class="hteam"><a class="hlink" href="#/verein/${t.id}">${logoHTML(t, 54)}<span>${esc(t.name)}</span></a>
       <button class="star sm${favT(t.id) ? " on" : ""}" data-fav-team="${t.id}" aria-label="Team als Favorit">${favT(t.id) ? "★" : "☆"}</button></div>`;
   };
-  const tabs = [["overview", "Übersicht"], ["lineups", "Aufstellung"], ["stats", "Statistik"], ["table", "Tabelle"]];
+  const tabs = [["overview", "Übersicht"], ["lineups", "Aufstellung"], ["stats", "Statistik"], ["cmp", "Vergleich"]];
   setSheet(`
     <div class="hero">
       <a class="lgl" href="#/liga/${L.id}">${L.logo ? `<img src="${esc(L.logo)}" alt="" onerror="this.style.display='none'">` : ""}${esc(L.name)}${L.round ? " · " + esc(roundDe(L.round)) : ""}</a>
@@ -593,6 +728,7 @@ function renderMatch() {
       </div>
       ${(sc.home || sc.away) ? `<div class="scorers"><div class="l">${sc.home}</div><div class="r">${sc.away}</div></div>` : ""}
     </div>
+    <div class="teil"><button class="btn" data-teilen="1">↗ Ergebnis teilen</button></div>
     <div class="tabs">${tabs.map(([k, v]) => `<button class="tab${state.matchTab === k ? " on" : ""}" data-mtab="${k}">${v}</button>`).join("")}</div>
     <div class="pane" id="mpane"></div>`, `${f.teams.home.name} – ${f.teams.away.name}`);
   renderMatchPane();
@@ -608,7 +744,7 @@ function renderMatchPane() {
   const f = state.match, el = $("#mpane");
   if (!f || !el) return;
   const t = state.matchTab, det = state.detail;
-  if (t === "table") { paneTable(f, el); return; }
+  if (t === "cmp") { el.innerHTML = '<div class="ntxt">Lade …</div>'; paneVergleich(f, el); return; }
   if (!det) { el.innerHTML = noDetailNote(f) + (t === "overview" ? infoCard(f) : ""); return; }
   if (t === "overview") el.innerHTML = paneOverview(f, det);
   else if (t === "lineups") el.innerHTML = paneLineups(f, det);
@@ -825,68 +961,16 @@ function paneStats(f, det) {
   return html;
 }
 
-function qualColor(desc) {
-  const d = String(desc || "").toLowerCase();
-  if (!d) return "";
-  if (d.includes("champions league")) return d.includes("play") ? "#5b9bea" : "#1f6fd1";
-  if (d.includes("europa league")) return "#f39c12";
-  if (d.includes("conference")) return "#16a085";
-  if (d.startsWith("relegation -") || d === "relegation" || d.includes("abstieg")) return "#d64545";
-  if (d.includes("relegation") || d.includes("play")) return "#e67e22";
-  if (d.startsWith("promotion") || d.includes("next round")) return "#1e9e4a";
-  return "#8a94a3";
-}
-const DESC_DE = s => String(s || "").replace("Promotion - ", "").replace("Relegation - ", "Abstieg: ").replace("(League phase: )", "(Ligaphase)").replace("(Qualification: )", "(Qualifikation)").replace(/\(Play Offs?:?\s*\)/i, "(Play-offs)");
 const FORM_DE = {W: "S", D: "U", L: "N"};
-function standingsHTML(groups, hl) {
-  hl = hl || [];
-  if (!groups || !groups.length) return '<div class="ntxt">Für diesen Wettbewerb gibt es keine Tabelle.</div>';
-  const legend = new Map();
-  let html = "";
-  for (const g of groups) {
-    const gname = g[0] && g[0].group;
-    if (groups.length > 1 && gname) html += `<div class="grp">${esc(gname.replace("Group", "Gruppe"))}</div>`;
-    html += `<div class="tblwrap"><table class="tbl"><thead><tr><th>#</th><th class="t">Team</th><th>Sp</th><th class="xs">S</th><th class="xs">U</th><th class="xs">N</th><th class="xs">Tore</th><th>Diff</th><th>Pkt</th><th class="xs">Form</th></tr></thead><tbody>`;
-    for (const r of g) {
-      const q = qualColor(r.description);
-      if (q && r.description) legend.set(q, DESC_DE(r.description));
-      const a = r.all || {}, gl = a.goals || {};
-      const form = String(r.form || "").slice(-5).split("").map(c => `<i class="${c}">${FORM_DE[c] || c}</i>`).join("");
-      html += `<tr class="${hl.includes(r.team.id) ? "hl" : ""}"><td class="rk" style="--q:${q || "transparent"}">${r.rank}</td>
-        <td class="t"><div class="tcell">${logoHTML(r.team, 18)}<span class="tn">${esc(r.team.name)}</span></div></td>
-        <td>${a.played ?? ""}</td><td class="xs">${a.win ?? ""}</td><td class="xs">${a.draw ?? ""}</td><td class="xs">${a.lose ?? ""}</td>
-        <td class="xs">${gl.for ?? ""}:${gl.against ?? ""}</td><td>${r.goalsDiff > 0 ? "+" : ""}${r.goalsDiff ?? ""}</td><td class="pts">${r.points ?? ""}</td>
-        <td class="xs"><div class="form">${form}</div></td></tr>`;
-    }
-    html += "</tbody></table></div>";
-  }
-  if (legend.size) html += `<div class="legend">${[...legend].map(([c, t]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join("")}</div>`;
-  return html;
-}
-async function paneTable(f, el) {
-  const id = f.league.id;
-  if (!state.index || !state.index.tables || !state.index.tables[id]) {
-    el.innerHTML = `<div class="card"><div class="ntxt">Für diesen Wettbewerb ist noch keine Tabelle gespeichert.<br>Pokale haben keine Tabelle; bei Ligen kommt sie nach dem nächsten Spieltag.</div></div>`;
-    return;
-  }
-  el.innerHTML = '<div class="ntxt">Lade Tabelle …</div>';
-  try {
-    const t = await loadTable(id);
-    if (state.matchTab !== "table" || !state.match || state.match.fixture.id !== f.fixture.id) return;
-    el.innerHTML = `<div class="card">${standingsHTML(t.standings, [f.teams.home.id, f.teams.away.id])}<div class="legend">Stand: ${fmtStamp(t.updated)}</div></div>`;
-  } catch (e) { el.innerHTML = `<div class="card"><div class="ntxt">Tabelle konnte nicht geladen werden.</div></div>`; }
-}
-
 /* ---------------- Liga-Ansicht ---------------- */
 async function openLeague(id) {
   showSheet();
-  if (!state.league || state.league.id !== id) { state.league = {id}; state.leagueTab = state.index && state.index.tables && state.index.tables[id] ? "table" : "games"; }
+  if (!state.league || state.league.id !== id) { state.league = {id}; state.leagueTab = "games"; }
   $("#sheetScroll").scrollTop = 0;
   // Liga-Infos aus dem aktuellen Tag oder der Tabelle holen
   let info = null;
   const f = state.day && state.day.fixtures && state.day.fixtures.find(x => x.league.id === id);
   if (f) info = f.league;
-  if (!info && state.index.tables && state.index.tables[id]) { try { const t = await loadTable(id); info = Object.assign({}, t.league); } catch (e) {} }
   if (!info) { const g = await leagueGames(id, 30); if (g.length) info = g[0].f.league; }
   if (state.route.type !== "league" || state.route.id !== id) return;
   state.league = {id, info: info || {id, name: "Wettbewerb"}};
@@ -902,7 +986,7 @@ async function leagueGames(id, maxDays) {
 function renderLeague() {
   const L = state.league; if (!L || !L.info) return;
   const I = L.info, fav = state.fav.leagues.has(L.id);
-  const tabs = [["table", "Tabelle"], ["games", "Ergebnisse"]];
+  const tabs = [["games", "Ergebnisse"], ...(POKAL.test(I.name) ? [] : [["table", "Formtabelle"]]), ["zahlen", "Zahlen"]];
   setSheet(`<div class="lhero">${I.logo ? `<img src="${esc(I.logo)}" alt="" onerror="this.style.visibility='hidden'">` : logoHTML(I, 48)}
       <div style="flex:1;min-width:0"><h2>${esc(I.name)}</h2><div>${esc(countryLabel(countryOf(I)))}${I.season ? ` · Saison ${I.season}/${String(I.season + 1).slice(2)}` : ""}</div></div>
       <button class="star${fav ? " on" : ""}" data-fav-league="${L.id}" style="font-size:22px">${fav ? "★" : "☆"}</button></div>
@@ -914,14 +998,11 @@ async function renderLeaguePane() {
   const L = state.league, el = $("#lpane"), tab = state.leagueTab;
   if (!L || !el) return;
   const still = () => state.league && state.league.id === L.id && state.leagueTab === tab;
-  if (tab === "table") {
-    if (!state.index.tables || !state.index.tables[L.id]) { el.innerHTML = `<div class="card"><div class="ntxt">Für diesen Wettbewerb ist keine Tabelle gespeichert.</div></div>`; return; }
-    try {
-      const t = await loadTable(L.id);
-      if (still()) el.innerHTML = `<div class="card">${standingsHTML(t.standings, [...state.fav.teams])}<div class="legend">Stand: ${fmtStamp(t.updated)}</div></div>`;
-    } catch (e) { if (still()) el.innerHTML = `<div class="card"><div class="ntxt">Tabelle konnte nicht geladen werden.</div></div>`; }
+  if (tab !== "games") {
+    state.S = await loadSaison();
+    if (still()) el.innerHTML = tab === "table" ? formTabelle(L.id) : ligaZahlen(L.id);
   } else {
-    const games = await leagueGames(L.id, 60);
+    const games = (await leagueGames(L.id, 400)).filter(g => isDone(g.f));
     if (!still()) return;
     if (!games.length) { el.innerHTML = `<div class="card"><div class="ntxt">Noch keine Spiele gespeichert.</div></div>`; return; }
     let h = '<div class="lg">', lastRound = null;
@@ -940,6 +1021,7 @@ function route() {
   let m;
   if ((m = h.match(/^#\/spiel\/(\d{4}-\d{2}-\d{2})\/(\d+)/))) { state.route = {type: "match", id: Number(m[2])}; openMatch(Number(m[2]), m[1]); }
   else if ((m = h.match(/^#\/liga\/(\d+)/))) { state.route = {type: "league", id: Number(m[1])}; openLeague(Number(m[1])); }
+  else if ((m = h.match(/^#\/verein\/(\d+)/))) { state.route = {type: "verein", id: Number(m[1])}; openVerein(Number(m[1])); }
   else { state.route = {type: "list"}; closeSheet(); state.navDepth = 0; }
 }
 function go(hash) { state.navDepth++; location.hash = hash; }
@@ -947,8 +1029,10 @@ window.addEventListener("hashchange", route);
 $("#back").addEventListener("click", () => { if (state.navDepth > 0) { state.navDepth--; history.back(); } else location.hash = "#/"; });
 
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-day],[data-filter],[data-fav-league],[data-fav-team],[data-coll],[data-match],[data-mtab],[data-ltab],a[href^='#/']");
+  const t = e.target.closest("[data-open],[data-teilen],[data-day],[data-filter],[data-fav-league],[data-fav-team],[data-coll],[data-match],[data-mtab],[data-ltab],a[href^='#/']");
   if (!t) return;
+  if (t.dataset.open) { state.showOpen = !state.showOpen; store.set("fe_open", state.showOpen); renderList(); return; }
+  if (t.dataset.teilen) { teilen(); return; }
   if (t.dataset.day) { showDay(t.dataset.day); return; }
   if (t.dataset.filter) { state.filter = t.dataset.filter; store.set("fe_filter", state.filter); renderList(); return; }
   if (t.dataset.favLeague) {
@@ -962,7 +1046,7 @@ document.addEventListener("click", e => {
     e.stopPropagation();
     const id = Number(t.dataset.favTeam);
     state.fav.teams.has(id) ? state.fav.teams.delete(id) : state.fav.teams.add(id);
-    saveFav(); renderMatch(); renderList();
+    saveFav(); if (state.route.type === "verein") openVerein(id); else renderMatch(); renderList();
     toast(state.fav.teams.has(id) ? "Team als Favorit gespeichert" : "Favorit entfernt"); return;
   }
   if (t.dataset.coll) {
